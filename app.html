@@ -216,10 +216,12 @@ h1 button{background:none;border:none;color:var(--muted);font-size:13px;font-wei
   <div class="field">
     <label>Shift label</label>
     <select id="shiftLabel">
+      <option value="auto">Auto — from start time</option>
       <option value="day">Day shift</option>
       <option value="evening">Evening shift</option>
       <option value="night">Night shift</option>
     </select>
+    <div class="hint" style="margin-top:6px">Auto calls it by when it starts: before 11am is day, 11am–3pm mid, 3–7pm evening, after 7pm night.</div>
   </div>
   <div class="field">
     <label>Day 1 of your pattern is…</label>
@@ -442,8 +444,7 @@ function renderToday(){
     document.getElementById("nextOff").textContent = "—";
     document.getElementById("stShifts").textContent = "—";
     document.getElementById("stOff").textContent = "—";
-    document.getElementById("calMonth").textContent =
-      MON[calCursor.getMonth()] + " " + calCursor.getFullYear();
+    setCalTitle();
     renderCalendar();
     return;
   }
@@ -455,8 +456,13 @@ function renderToday(){
   if(st === "work"){
     hero.className = "hero workday";
     pill.className = "pill work";
-    pill.textContent = (label === "night" ? "Night shift" :
-                        label === "evening" ? "Evening shift" : "Day shift");
+    pill.textContent = (function(){
+      var eff = effectiveLabel(state.setup);
+      if(eff === "night") return "Night shift";
+      if(eff === "evening") return "Evening shift";
+      var hh = +String(startTime).split(":")[0];
+      return (hh >= 11 && hh < 15) ? "Mid shift" : "Day shift";
+    })();
     status.textContent = "You're on today";
     sub.textContent = "Shift starts at " + fmtTime(startTime) + " · " +
                       state.setup.len + " hours";
@@ -498,9 +504,30 @@ function renderToday(){
   document.getElementById("stShifts").textContent = shiftsLeft;
   document.getElementById("stOff").textContent = 28 - shiftsLeft;
 
+  setCalTitle();
+  renderCalendar();
+}
+
+function setCalTitle(){
   document.getElementById("calMonth").textContent =
     MON[calCursor.getMonth()] + " " + calCursor.getFullYear();
-  renderCalendar();
+}
+
+function effectiveLabel(setup){
+  if(!setup) return "day";
+  if(setup.label && setup.label !== "auto") return setup.label;
+  var h = +String(setup.start || "06:00").split(":")[0];
+  if(h >= 19 || h < 3) return "night";
+  if(h >= 15) return "evening";
+  return "day";
+}
+
+function shiftLabel(label, startTime){
+  var h = +String(startTime || "06:00").split(":")[0];
+  if(h >= 19 || h < 3) return "Night shift";
+  if(h >= 15) return "Evening shift";
+  if(h >= 11) return "Mid shift";
+  return "Day shift";
 }
 
 function fmtTime(t){
@@ -554,9 +581,10 @@ function renderCalendar(){
     cell.className = "day";
     if(st === "work"){
       cell.className += " work";
-      if(state.setup && state.setup.label === "night") cell.className += " night";
-      if(state.setup && state.setup.label === "day") cell.className += " day-shift";
-      if(state.setup && state.setup.label === "evening") cell.className += " evening";
+      var cellLbl = state.setup ? effectiveLabel(state.setup) : "day";
+      if(cellLbl === "night") cell.className += " night";
+      else if(cellLbl === "day") cell.className += " day-shift";
+      else if(cellLbl === "evening") cell.className += " evening";
     }
     if(ymd(date) === tY) cell.className += " today";
     cell.textContent = d;
@@ -572,11 +600,11 @@ function openSetup(){
   var s = state.setup;
   setupDraft = s ? JSON.parse(JSON.stringify(s)) : {
     pattern:"223", customWork:4, customOff:4, start:"06:00", len:12,
-    label:"day", anchor: todayYMD()
+    label:"auto", anchor: todayYMD()
   };
   document.getElementById("startTime").value = setupDraft.start || "06:00";
   document.getElementById("shiftLen").value = setupDraft.len || 12;
-  document.getElementById("shiftLabel").value = setupDraft.label || "day";
+  document.getElementById("shiftLabel").value = setupDraft.label || "auto";
   document.getElementById("anchorDate").value = setupDraft.anchor || todayYMD();
   document.getElementById("cWork").value = setupDraft.customWork || 4;
   document.getElementById("cOff").value = setupDraft.customOff || 4;
