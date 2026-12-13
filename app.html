@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ShiftDay</title>
+<style>
+:root{
+  --bg:#0f1115; --card:#181c23; --card2:#1f242d; --line:#2a3039;
+  --text:#eef1f6; --muted:#8d97a6; --work:#3b82f6; --work2:#2563eb;
+  --off:#1b212a; --accent:#22c55e; --warn:#f59e0b; --danger:#ef4444;
+  --night:#7c3aed; --day:#0ea5e9; --evening:#f59e0b;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(84px + var(--safe-b))}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 0}
+h1{font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin:8px 0 14px;display:flex;justify-content:space-between;align-items:center}
+h1 button{background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;
+  letter-spacing:.05em;padding:6px 0;cursor:pointer;text-transform:uppercase}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px;
+  border:1px solid var(--line)}
+/* ---------- HERO ---------- */
+.hero{background:linear-gradient(160deg,#1d2530,#151a21);border:1px solid var(--line);
+  border-radius:22px;padding:22px 20px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero.workday{background:linear-gradient(160deg,#1e3a8a,#1e293b)}
+.hero .today{font-size:13px;color:#b8c2d1;letter-spacing:.06em;text-transform:uppercase;
+  margin-bottom:10px}
+.hero .status{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.hero .sub{font-size:15px;color:#c3ccda;margin-top:8px;line-height:1.45}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:5px 10px;border-radius:999px;margin-bottom:12px}
+.pill.work{background:rgba(59,130,246,.22);color:#93c5fd}
+.pill.off{background:rgba(34,197,94,.16);color:#86efac}
+.pill.rest{background:rgba(245,158,11,.16);color:#fcd34d}
+/* ---------- NEXT ---------- */
+.nextrow{display:flex;gap:10px;margin-bottom:14px}
+.nextbox{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:14px}
+.nextbox .lbl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:6px}
+.nextbox .val{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.nextbox .val small{font-size:12px;color:var(--muted);font-weight:500;display:block;margin-top:3px}
+/* ---------- CALENDAR ---------- */
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.calhead .m{font-size:16px;font-weight:650}
+.calhead .nav{display:flex;gap:6px}
+.calhead .nav button{background:var(--card2);border:1px solid var(--line);color:var(--text);
+  width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;line-height:1}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.dow span{text-align:center;font-size:10px;letter-spacing:.06em;color:var(--muted);
+  text-transform:uppercase;padding:2px 0}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{aspect-ratio:1;border-radius:11px;background:var(--off);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#5c6675;
+  position:relative;border:1px solid transparent}
+.day.blank{background:transparent;border:none}
+.day.work{background:var(--work);color:#fff;border-color:#60a5fa}
+.day.work.night{background:var(--night);border-color:#a78bfa}
+.day.work.day-shift{background:var(--day);border-color:#38bdf8}
+.day.work.evening{background:var(--evening);border-color:#fbbf24;color:#1a1206}
+.day.today{box-shadow:0 0 0 2px #fff inset}
+.day .dot{position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;
+  background:var(--accent)}
+.legend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+/* ---------- STATS ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card2);border-radius:14px;padding:13px}
+.stat .n{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.stat .l{font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;
+  margin-top:3px}
+/* ---------- BUTTONS ---------- */
+.btn{width:100%;padding:15px;border-radius:14px;border:none;font-size:15px;font-weight:650;
+  cursor:pointer;background:var(--work2);color:#fff;margin-top:4px}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid #4a2020}
+/* ---------- SETUP ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:7px}
+.field input,.field select{width:100%;padding:13px;border-radius:12px;background:var(--card2);
+  border:1px solid var(--line);color:var(--text);font-size:16px;font-family:inherit;
+  appearance:none;-webkit-appearance:none}
+.field input:focus,.field select:focus{outline:none;border-color:var(--work)}
+.hint{font-size:12px;color:var(--muted);margin-top:-8px;margin-bottom:14px;line-height:1.5}
+.rotbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.rotbtn{padding:13px 10px;border-radius:12px;background:var(--card2);border:1px solid var(--line);
+  color:var(--text);font-size:13px;font-weight:600;cursor:pointer;text-align:center;
+  font-family:inherit}
+.rotbtn.sel{background:rgba(59,130,246,.18);border-color:var(--work);color:#bfdbfe}
+.rotbtn small{display:block;font-size:10px;font-weight:500;color:var(--muted);margin-top:3px}
+.rotbtn.sel small{color:#93c5fd}
+/* ---------- TABS ---------- */
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(15,17,21,.94);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  display:flex;padding:8px 8px calc(8px + var(--safe-b));z-index:50}
+.tabs button{flex:1;background:none;border:none;color:var(--muted);font-size:10px;
+  font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:7px 0;cursor:pointer;
+  font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--work)}
+/* ---------- MODAL ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;
+  align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet .inner{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;
+  padding:22px 18px calc(22px + var(--safe-b));max-height:88vh;overflow-y:auto}
+.sheet h3{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
+.sheet p{margin:0 0 16px;font-size:14px;color:var(--muted);line-height:1.5}
+.swaprow{display:flex;gap:8px;margin-top:10px}
+.swaprow .btn{margin-top:0}
+.hidden{display:none}
+.section-title{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  margin:20px 0 10px}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);font-size:14px;line-height:1.6}
+.bignum{font-size:44px;font-weight:750;letter-spacing:-.03em;text-align:center;margin:6px 0}
+.bignum small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- ============ TODAY ============ -->
+<div id="view-today" class="wrap">
+  <h1><span>ShiftDay</span><button id="editBtn">Edit</button></h1>
+  <div id="hero" class="hero">
+    <div class="today" id="todayDate"></div>
+    <span class="pill work" id="heroPill">Work</span>
+    <div class="status" id="heroStatus">Loading…</div>
+    <div class="sub" id="heroSub"></div>
+  </div>
+
+  <div class="nextrow">
+    <div class="nextbox">
+      <div class="lbl">Next shift</div>
+      <div class="val" id="nextShift">—</div>
+    </div>
+    <div class="nextbox">
+      <div class="lbl">Next days off</div>
+      <div class="val" id="nextOff">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="calhead">
+      <div class="m" id="calMonth">—</div>
+      <div class="nav">
+        <button id="prevM">‹</button>
+        <button id="nextM">›</button>
+      </div>
+    </div>
+    <div class="dow">
+      <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+    </div>
+    <div class="grid" id="calGrid"></div>
+    <div class="legend">
+      <span><i style="background:var(--day)"></i>Day</span>
+      <span><i style="background:var(--evening)"></i>Evening</span>
+      <span><i style="background:var(--night)"></i>Night</span>
+      <span><i style="background:var(--off);border:1px solid var(--line)"></i>Off</span>
+    </div>
+  </div>
+
+  <div class="section-title">This rotation</div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="stShifts">—</div><div class="l">Shifts left</div></div>
+    <div class="stat"><div class="n" id="stOff">—</div><div class="l">Days off left</div></div>
+  </div>
+</div>
+
+<!-- ============ SETUP ============ -->
+<div id="view-setup" class="wrap hidden">
+  <h1><span>Your rotation</span></h1>
+
+  <div class="field">
+    <label>Pattern</label>
+  </div>
+  <div class="rotbtns" id="patternBtns">
+    <button class="rotbtn" data-p="223">2-2-3<small>Pitman · 12h</small></button>
+    <button class="rotbtn" data-p="4on4off">4 on / 4 off<small>12h</small></button>
+    <button class="rotbtn" data-p="2on2off">2 on / 2 off<small>12h</small></button>
+    <button class="rotbtn" data-p="5on2off">5 on / 2 off<small>8h · M–F</small></button>
+    <button class="rotbtn" data-p="duPont">DuPont<small>7-2-2-3</small></button>
+    <button class="rotbtn" data-p="custom">Custom<small>Set your own</small></button>
+  </div>
+  <div class="hint" id="patternHint">Pick the one your facility runs. If you're not sure, 2-2-3 is the most common 12-hour rotation.</div>
+
+  <div id="customWrap" class="hidden">
+    <div class="field">
+      <label>Work days in a row</label>
+      <input type="number" id="cWork" min="1" max="14" value="4" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Days off in a row</label>
+      <input type="number" id="cOff" min="1" max="14" value="4" inputmode="numeric">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Shift start time</label>
+    <input type="time" id="startTime" value="06:00">
+  </div>
+  <div class="field">
+    <label>Shift length (hours)</label>
+    <input type="number" id="shiftLen" min="1" max="24" step="0.5" value="12" inputmode="decimal">
+  </div>
+  <div class="field">
+    <label>Shift label</label>
+    <select id="shiftLabel">
+      <option value="day">Day shift</option>
+      <option value="evening">Evening shift</option>
+      <option value="night">Night shift</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Day 1 of your pattern is…</label>
+    <input type="date" id="anchorDate">
+  </div>
+  <div class="hint">The date when you start a fresh cycle — the first day back on after a stretch off. Everything else is counted from there.</div>
+
+  <button class="btn" id="saveSetup">Save rotation</button>
+  <button class="btn ghost" id="cancelSetup" style="margin-top:8px">Cancel</button>
+</div>
+
+<!-- ============ CALCULATOR ============ -->
+<div id="view-calc" class="wrap hidden">
+  <h1><span>Swap check</span></h1>
+  <div class="card">
+    <p style="margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.55">
+      Take a shift off, or pick one up — see what it does to your hours before you say yes.
+    </p>
+    <div class="field">
+      <label>Extra shift hours</label>
+      <input type="number" id="calcHours" value="12" step="0.5" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Your hourly rate</label>
+      <input type="number" id="calcRate" value="21" step="0.01" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Overtime multiplier</label>
+      <select id="calcMult">
+        <option value="1.5">1.5× (time and a half)</option>
+        <option value="2">2× (double time)</option>
+        <option value="1">1× (straight time)</option>
+      </select>
+    </div>
+    <div class="card" style="background:var(--card2);margin:16px 0 0">
+      <div class="bignum" id="calcOut">$0<small>Gross for this shift</small></div>
+      <div style="font-size:12px;color:var(--muted);text-align:center;line-height:1.5">
+        Gross only. Taxes, differentials and contract rules change what actually lands.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ABOUT ============ -->
+<div id="view-about" class="wrap hidden">
+  <h1><span>About</span></h1>
+  <div class="card">
+    <div class="bignum" id="aboutCount">—<small>Shifts worked this year</small></div>
+  </div>
+  <div class="card">
+    <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#c3ccda">
+      ShiftDay answers one question: <strong style="color:#fff">what day is it for me?</strong>
+      Set your rotation once and it works out every work day, every day off, and every
+      long stretch — forever.
+    </p>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:var(--muted)">
+      Everything stays on this device. No account, no cloud, no tracking.
+    </p>
+  </div>
+  <button class="btn ghost" id="aboutEdit">Edit my rotation</button>
+  <button class="btn danger" id="resetAll" style="margin-top:8px">Reset everything</button>
+</div>
+
+<!-- ============ TABS ============ -->
+<nav class="tabs">
+  <button data-v="today" class="on">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Today
+  </button>
+  <button data-v="calc">
+    <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 16h2M14 16h2"/></svg>
+    Swap
+  </button>
+  <button data-v="about">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>
+    About
+  </button>
+</nav>
+
+<!-- ============ SWAP SHEET ============ -->
+<div class="sheet" id="swapSheet">
+  <div class="inner">
+    <h3 id="swapTitle">Swap this shift?</h3>
+    <p id="swapBody"></p>
+    <div class="swaprow">
+      <button class="btn ghost" id="swapCancel">Cancel</button>
+      <button class="btn" id="swapConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================
+   ShiftDay — single-file shift rotation app
+   Storage: localStorage, key "shiftday.v1"
+   ========================================================= */
+
+var KEY = "shiftday.v1";
+var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var MON = ["January","February","March","April","May","June","July",
+           "August","September","October","November","December"];
+
+var state = load();
+var calCursor = startOfMonth(new Date());
+var pendingSwap = null;
+
+/* ---------- storage ---------- */
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { setup:null, overrides:{} };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- date helpers (all local, no UTC drift) ---------- */
+function ymd(d){
+  var y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"),
+      dd=String(d.getDate()).padStart(2,"0");
+  return y+"-"+m+"-"+dd;
+}
+function parseYMD(s){
+  var p=s.split("-");
+  return new Date(+p[0], +p[1]-1, +p[2]);
+}
+function addDays(d,n){
+  var x=new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate()+n);
+  return x;
+}
+function startOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+function daysBetween(a,b){
+  var A=new Date(a.getFullYear(),a.getMonth(),a.getDate());
+  var B=new Date(b.getFullYear(),b.getMonth(),b.getDate());
+  return Math.round((B-A)/86400000);
+}
+function todayYMD(){ return ymd(new Date()); }
+
+/* ---------- pattern engine ---------- */
+// Returns "work" or "off" for a date, given setup.
+function patternDay(setup, date){
+  var anchor = parseYMD(setup.anchor);
+  var diff = daysBetween(anchor, date);
+  var p = setup.pattern;
+
+  if(p === "223"){
+    // Pitman 2-2-3, 28-day cycle, 14 work days, exactly 2 of every 4 weekends.
+    // Blocks: 2 on, 2 off, 3 on, 2 off, 2 on, 3 off — twice, offset by 14 days.
+    // Offsets below make the weekends fall evenly; the calendar weekday of
+    // the anchor date is folded in so weekends land where they should.
+    var cyc28 = "WW..WWW..WW...WW..WWW..WW...";
+    var anchorWd = parseYMD(setup.anchor).getDay();
+    var cyc = ((diff % 28) + 28) % 28;
+    var idx = (cyc - anchorWd + 7) % 28;
+    return cyc28.charAt(idx) === "W" ? "work" : "off";
+  }
+  if(p === "4on4off"){
+    var c = ((diff % 8) + 8) % 8;
+    return c < 4 ? "work" : "off";
+  }
+  if(p === "2on2off"){
+    var c2 = ((diff % 4) + 4) % 4;
+    return c2 < 2 ? "work" : "off";
+  }
+  if(p === "5on2off"){
+    var c3 = ((diff % 7) + 7) % 7;
+    return c3 < 5 ? "work" : "off";
+  }
+  if(p === "duPont"){
+    // DuPont: 7 on, 2 off, 2 on, 3 off — 14-day block, 9 work days,
+    // then the other crew runs the mirror of it.
+    var c4 = ((diff % 14) + 14) % 14;
+    var onDays = [0,1,2,3,4,5,6, 9,10];
+    return onDays.indexOf(c4) !== -1 ? "work" : "off";
+  }
+  // custom
+  var work = Math.max(1, +setup.customWork || 4);
+  var off = Math.max(1, +setup.customOff || 4);
+  var len = work + off;
+  var cx = ((diff % len) + len) % len;
+  return cx < work ? "work" : "off";
+}
+
+// Effective status for a date, respecting manual overrides
+function statusFor(date){
+  var k = ymd(date);
+  if(state.overrides && state.overrides[k] !== undefined){
+    return state.overrides[k]; // "work" | "off"
+  }
+  if(!state.setup) return "off";
+  return patternDay(state.setup, date);
+}
+
+/* ---------- rendering: today ---------- */
+function renderToday(){
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  document.getElementById("todayDate").textContent =
+    DOW[today.getDay()] + ", " + MON[today.getMonth()] + " " + today.getDate();
+
+  var hero = document.getElementById("hero");
+  var pill = document.getElementById("heroPill");
+  var status = document.getElementById("heroStatus");
+  var sub = document.getElementById("heroSub");
+
+  if(!state.setup){
+    hero.className = "hero";
+    pill.className = "pill off";
+    pill.textContent = "Not set up";
+    status.textContent = "Set your rotation";
+    sub.textContent = "Takes 30 seconds. Then this screen always answers the question.";
+    document.getElementById("nextShift").textContent = "—";
+    document.getElementById("nextOff").textContent = "—";
+    document.getElementById("stShifts").textContent = "—";
+    document.getElementById("stOff").textContent = "—";
+    document.getElementById("calMonth").textContent =
+      MON[calCursor.getMonth()] + " " + calCursor.getFullYear();
+    renderCalendar();
+    return;
+  }
+
+  var st = statusFor(today);
+  var label = state.setup.label || "day";
+  var startTime = state.setup.start || "06:00";
+
+  if(st === "work"){
+    hero.className = "hero workday";
+    pill.className = "pill work";
+    pill.textContent = (label === "night" ? "Night shift" :
+                        label === "evening" ? "Evening shift" : "Day shift");
+    status.textContent = "You're on today";
+    sub.textContent = "Shift starts at " + fmtTime(startTime) + " · " +
+                      state.setup.len + " hours";
+  } else {
+    hero.className = "hero";
+    pill.className = "pill off";
+    pill.textContent = "Day off";
+    // count how many consecutive days off including today
+    var offRun = 1, d = addDays(today,-1);
+    while(statusFor(d) === "off" && offRun < 60){ offRun++; d = addDays(d,-1); }
+    var totalOff = 0; d = today;
+    while(statusFor(d) === "off" && totalOff < 60){ totalOff++; d = addDays(d,1); }
+    status.textContent = "Day " + offRun + " of " + totalOff + " off";
+    var nx = nextWork(today);
+    sub.textContent = "Back on " + DOW[nx.getDay()] + " at " + fmtTime(startTime);
+  }
+
+  // next shift
+  var nw = nextWork(today);
+  var nd = daysBetween(today, nw);
+  document.getElementById("nextShift").innerHTML =
+    (nd === 0 ? "Today" : nd === 1 ? "Tomorrow" : DOW[nw.getDay()]) +
+    "<small>" + MON[nw.getMonth()].slice(0,3) + " " + nw.getDate() +
+    " · " + fmtTime(startTime) + "</small>";
+
+  // next days off
+  var no = nextOffRun(today);
+  var nd2 = daysBetween(today, no.start);
+  document.getElementById("nextOff").innerHTML =
+    (nd2 === 0 ? "Now" : nd2 === 1 ? "Tomorrow" : DOW[no.start.getDay()]) +
+    "<small>" + no.len + (no.len === 1 ? " day" : " days") + " off</small>";
+
+  // stats
+  var shiftsLeft = 0, offLeft = 0, cur = today;
+  for(var i=0;i<28;i++){
+    if(statusFor(cur) === "work") shiftsLeft++;
+    cur = addDays(cur,1);
+  }
+  document.getElementById("stShifts").textContent = shiftsLeft;
+  document.getElementById("stOff").textContent = 28 - shiftsLeft;
+
+  document.getElementById("calMonth").textContent =
+    MON[calCursor.getMonth()] + " " + calCursor.getFullYear();
+  renderCalendar();
+}
+
+function fmtTime(t){
+  var p = t.split(":");
+  var h = +p[0], m = p[1];
+  var ap = h >= 12 ? "pm" : "am";
+  var hh = h % 12; if(hh === 0) hh = 12;
+  return hh + (m === "00" ? "" : ":" + m) + ap;
+}
+
+function nextWork(from){
+  var d = from;
+  for(var i=0;i<400;i++){
+    if(statusFor(d) === "work") return d;
+    d = addDays(d,1);
+  }
+  return from;
+}
+function nextOffRun(from){
+  // first off run starting on or after `from`
+  var d = from;
+  for(var i=0;i<400;i++){
+    if(statusFor(d) === "off"){
+      var len = 0, c = d;
+      while(statusFor(c) === "off" && len < 60){ len++; c = addDays(c,1); }
+      return { start:d, len:len };
+    }
+    d = addDays(d,1);
+  }
+  return { start:from, len:0 };
+}
+
+/* ---------- rendering: calendar ---------- */
+function renderCalendar(){
+  var grid = document.getElementById("calGrid");
+  grid.innerHTML = "";
+  var first = new Date(calCursor.getFullYear(), calCursor.getMonth(), 1);
+  var daysInMonth = new Date(calCursor.getFullYear(), calCursor.getMonth()+1, 0).getDate();
+  var lead = first.getDay();
+  var tY = todayYMD();
+
+  for(var i=0;i<lead;i++){
+    var b = document.createElement("div");
+    b.className = "day blank";
+    grid.appendChild(b);
+  }
+  for(var d=1; d<=daysInMonth; d++){
+    var date = new Date(calCursor.getFullYear(), calCursor.getMonth(), d);
+    var cell = document.createElement("div");
+    var st = statusFor(date);
+    cell.className = "day";
+    if(st === "work"){
+      cell.className += " work";
+      if(state.setup && state.setup.label === "night") cell.className += " night";
+      if(state.setup && state.setup.label === "day") cell.className += " day-shift";
+      if(state.setup && state.setup.label === "evening") cell.className += " evening";
+    }
+    if(ymd(date) === tY) cell.className += " today";
+    cell.textContent = d;
+    cell.dataset.date = ymd(date);
+    grid.appendChild(cell);
+  }
+}
+
+/* ---------- setup view ---------- */
+var setupDraft = null;
+
+function openSetup(){
+  var s = state.setup;
+  setupDraft = s ? JSON.parse(JSON.stringify(s)) : {
+    pattern:"223", customWork:4, customOff:4, start:"06:00", len:12,
+    label:"day", anchor: todayYMD()
+  };
+  document.getElementById("startTime").value = setupDraft.start || "06:00";
+  document.getElementById("shiftLen").value = setupDraft.len || 12;
+  document.getElementById("shiftLabel").value = setupDraft.label || "day";
+  document.getElementById("anchorDate").value = setupDraft.anchor || todayYMD();
+  document.getElementById("cWork").value = setupDraft.customWork || 4;
+  document.getElementById("cOff").value = setupDraft.customOff || 4;
+  syncPatternUI();
+  showView("setup");
+}
+
+function syncPatternUI(){
+  var btns = document.querySelectorAll("#patternBtns .rotbtn");
+  for(var i=0;i<btns.length;i++){
+    btns[i].classList.toggle("sel", btns[i].dataset.p === setupDraft.pattern);
+  }
+  document.getElementById("customWrap").classList.toggle(
+    "hidden", setupDraft.pattern !== "custom");
+}
+
+/* ---------- views ---------- */
+function showView(v){
+  ["today","setup","calc","about"].forEach(function(n){
+    document.getElementById("view-"+n).classList.toggle("hidden", n !== v);
+  });
+  var tabs = document.querySelectorAll(".tabs button");
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].classList.toggle("on", tabs[i].dataset.v === v);
+  }
+  if(v === "calc") calcUpdate();
+  if(v === "about") renderAbout();
+  window.scrollTo(0,0);
+}
+
+function renderAbout(){
+  if(!state.setup){
+    document.getElementById("aboutCount").innerHTML = "—<small>Shifts worked this year</small>";
+    return;
+  }
+  var y = new Date().getFullYear();
+  var n = 0, d = new Date(y,0,1);
+  var end = new Date(y,11,31);
+  while(d <= end){
+    if(statusFor(d) === "work") n++;
+    d = addDays(d,1);
+  }
+  document.getElementById("aboutCount").innerHTML =
+    n + "<small>Shifts this year</small>";
+}
+
+/* ---------- calculator ---------- */
+function calcUpdate(){
+  var h = +document.getElementById("calcHours").value || 0;
+  var r = +document.getElementById("calcRate").value || 0;
+  var m = +document.getElementById("calcMult").value || 1;
+  var gross = h * r * m;
+  document.getElementById("calcOut").innerHTML =
+    "$" + gross.toLocaleString(undefined,{maximumFractionDigits:2,minimumFractionDigits:2}) +
+    "<small>Gross for this shift</small>";
+}
+
+/* ---------- swap sheet ---------- */
+function openSwap(dateStr){
+  var d = parseYMD(dateStr);
+  var cur = statusFor(d);
+  var isToday = dateStr === todayYMD();
+  if(isToday){
+    document.getElementById("swapTitle").textContent = "Change today?";
+  } else {
+    document.getElementById("swapTitle").textContent =
+      DOW[d.getDay()] + ", " + MON[d.getMonth()].slice(0,3) + " " + d.getDate();
+  }
+  var willBe = cur === "work" ? "off" : "work";
+  document.getElementById("swapBody").textContent =
+    cur === "work"
+      ? "Currently a work day. Mark it off — taking a shift off, or a day you're not going in?"
+      : "Currently a day off. Mark it as a work day — picking up an extra shift?";
+  pendingSwap = { date: dateStr, to: willBe };
+  document.getElementById("swapConfirm").textContent =
+    cur === "work" ? "Mark as day off" : "Mark as work day";
+  document.getElementById("swapSheet").classList.add("open");
+}
+
+/* ---------- wiring ---------- */
+function wire(){
+  // tabs
+  var tabs = document.querySelectorAll(".tabs button");
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].addEventListener("click", function(){
+      if(this.dataset.v === "today" && !state.setup){ openSetup(); return; }
+      showView(this.dataset.v);
+    });
+  }
+  document.getElementById("editBtn").addEventListener("click", openSetup);
+  document.getElementById("aboutEdit").addEventListener("click", openSetup);
+
+  // month nav
+  document.getElementById("prevM").addEventListener("click", function(){
+    calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()-1, 1);
+    renderToday();
+  });
+  document.getElementById("nextM").addEventListener("click", function(){
+    calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()+1, 1);
+    renderToday();
+  });
+
+  // calendar day tap
+  document.getElementById("calGrid").addEventListener("click", function(e){
+    var cell = e.target.closest(".day");
+    if(!cell || !cell.dataset.date) return;
+    if(!state.setup){ openSetup(); return; }
+    openSwap(cell.dataset.date);
+  });
+
+  // pattern buttons
+  document.querySelectorAll("#patternBtns .rotbtn").forEach(function(b){
+    b.addEventListener("click", function(){
+      setupDraft.pattern = this.dataset.p;
+      syncPatternUI();
+    });
+  });
+
+  // save setup
+  document.getElementById("saveSetup").addEventListener("click", function(){
+    setupDraft.start = document.getElementById("startTime").value || "06:00";
+    setupDraft.len = +document.getElementById("shiftLen").value || 12;
+    setupDraft.label = document.getElementById("shiftLabel").value;
+    setupDraft.anchor = document.getElementById("anchorDate").value || todayYMD();
+    setupDraft.customWork = +document.getElementById("cWork").value || 4;
+    setupDraft.customOff = +document.getElementById("cOff").value || 4;
+    state.setup = setupDraft;
+    save();
+    showView("today");
+    renderToday();
+  });
+
+  document.getElementById("cancelSetup").addEventListener("click", function(){
+    if(!state.setup){ showView("today"); return; }
+    showView("today");
+  });
+
+  // swap sheet
+  document.getElementById("swapCancel").addEventListener("click", function(){
+    document.getElementById("swapSheet").classList.remove("open");
+    pendingSwap = null;
+  });
+  document.getElementById("swapConfirm").addEventListener("click", function(){
+    if(pendingSwap){
+      state.overrides[pendingSwap.date] = pendingSwap.to;
+      save();
+    }
+    document.getElementById("swapSheet").classList.remove("open");
+    pendingSwap = null;
+    renderToday();
+  });
+
+  // calculator inputs
+  ["calcHours","calcRate","calcMult"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", calcUpdate);
+    document.getElementById(id).addEventListener("change", calcUpdate);
+  });
+
+  // reset
+  document.getElementById("resetAll").addEventListener("click", function(){
+    if(confirm("Clear your rotation and every manual change? This can't be undone.")){
+      state = { setup:null, overrides:{} };
+      save();
+      showView("today");
+      renderToday();
+    }
+  });
+}
+
+/* ---------- boot ---------- */
+wire();
+renderToday();
+if(!state.setup){ showView("today"); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<title>ShiftDay — know what day it is</title>
+<meta name="description" content="Set your shift rotation once. ShiftDay tells you every work day, every day off, and every long stretch — forever. Free, no account, works offline.">
+<meta property="og:title" content="ShiftDay — know what day it is">
+<meta property="og:description" content="Set your rotation once. It answers the one question every shift worker has: is today a work day?">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#0f1115; --card:#181c23; --card2:#1f242d; --line:#2a3039;
+  --text:#eef1f6; --muted:#8d97a6; --work:#3b82f6; --work2:#2563eb;
+  --accent:#22c55e; --night:#7c3aed; --day:#0ea5e9; --evening:#f59e0b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+
+/* nav */
+nav{padding:20px 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:17px;font-weight:750;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.logo i{width:22px;height:22px;border-radius:7px;
+  background:linear-gradient(140deg,var(--day),var(--night));display:inline-block}
+nav a.cta{background:var(--work2);color:#fff;padding:9px 16px;border-radius:10px;
+  font-size:13.5px;font-weight:650;text-decoration:none}
+
+/* hero */
+.hero{padding:52px 0 20px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;
+  align-items:center}
+h1{font-size:clamp(34px,5.4vw,54px);line-height:1.04;letter-spacing:-.035em;
+  margin:0 0 18px;font-weight:760}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--day),#a78bfa);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:17.5px;color:#b9c2d0;margin:0 0 26px;max-width:30em;line-height:1.55}
+.lede strong{color:#fff;font-weight:620}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-block;background:var(--work2);color:#fff;padding:15px 26px;
+  border-radius:13px;font-size:15.5px;font-weight:680;text-decoration:none;
+  border:none;cursor:pointer;transition:transform .12s ease,background .12s ease}
+.btn:hover{background:#1d4ed8;transform:translateY(-1px)}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{background:#252b35}
+.micro{font-size:12.5px;color:var(--muted);margin-top:14px}
+
+/* phone mockup */
+.phone{background:var(--card);border:1px solid var(--line);border-radius:30px;
+  padding:16px;box-shadow:0 30px 70px -30px rgba(0,0,0,.9);max-width:330px;
+  margin-left:auto}
+.screen{background:var(--bg);border-radius:20px;padding:16px;overflow:hidden}
+.screen .date{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px}
+.hero-card{background:linear-gradient(160deg,#1e3a8a,#1e293b);border-radius:16px;
+  padding:16px;margin-bottom:10px}
+.pill{display:inline-block;font-size:9.5px;font-weight:750;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:999px;margin-bottom:9px;
+  background:rgba(59,130,246,.24);color:#93c5fd}
+.hero-card .big{font-size:21px;font-weight:730;letter-spacing:-.02em;line-height:1.2}
+.hero-card .sm{font-size:12px;color:#c3ccda;margin-top:6px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mini div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.mini .l{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:4px}
+.mini .v{font-size:13px;font-weight:660}
+.mini .v small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:2px}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:5px}
+.dow span{font-size:8px;text-align:center;color:var(--muted);text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.d{aspect-ratio:1;border-radius:7px;background:#1b212a;display:flex;align-items:center;
+  justify-content:center;font-size:10px;font-weight:640;color:#4b5563}
+.d.w{background:var(--day);color:#fff}
+.d.e{background:var(--evening);color:#1a1206}
+.d.n{background:var(--night);color:#fff}
+.d.b{background:transparent}
+
+/* sections */
+section{padding:70px 0}
+h2{font-size:clamp(25px,3.4vw,34px);letter-spacing:-.028em;margin:0 0 12px;font-weight:730}
+.sub{color:#a9b3c2;font-size:16px;max-width:36em;margin:0 0 40px;line-height:1.55}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.f .ic{width:34px;height:34px;border-radius:10px;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:16px}
+.f h3{margin:0 0 7px;font-size:16px;letter-spacing:-.01em;font-weight:680}
+.f p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+
+.rot{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.rot div{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px}
+.rot b{display:block;font-size:14.5px;margin-bottom:3px}
+.rot span{font-size:12.5px;color:var(--muted)}
+
+.quote{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--work);
+  border-radius:14px;padding:22px 24px;font-size:16px;line-height:1.6;color:#c8d0dc}
+.quote b{color:#fff;font-weight:620}
+
+.final{text-align:center;padding:80px 0 90px}
+.final h2{max-width:18em;margin:0 auto 14px}
+.final .sub{margin:0 auto 32px;text-align:center}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:12.5px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(max-width:820px){
+  .hero{grid-template-columns:1fr;gap:36px;padding:30px 0 10px}
+  .phone{margin:0 auto}
+  .feat{grid-template-columns:1fr}
+  section{padding:52px 0}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <div class="logo"><i></i>ShiftDay</div>
+    <a class="cta" href="app.html">Open the app</a>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <h1>Is today a <em>work day?</em></h1>
+      <p class="lede">
+        If you work a rotation, you've asked that question a hundred times — and gotten
+        it wrong. <strong>Set your shift pattern once</strong> and ShiftDay answers it
+        every morning, forever. Every work day, every stretch off, counted for you.
+      </p>
+      <div class="btns">
+        <a class="btn" href="app.html">Open ShiftDay — free</a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+      <div class="micro">No account. No sign-up. Works offline. Your data stays on your phone.</div>
+    </div>
+
+    <div class="phone">
+      <div class="screen">
+        <div class="date">Sunday, December 13</div>
+        <div class="hero-card">
+          <span class="pill">Day off</span>
+          <div class="big">Day 2 of 4 off</div>
+          <div class="sm">Back on Tuesday at 6am</div>
+        </div>
+        <div class="mini">
+          <div><div class="l">Next shift</div><div class="v">Tuesday<small>Dec 15 · 6am</small></div></div>
+          <div><div class="l">Next days off</div><div class="v">Now<small>4 days off</small></div></div>
+        </div>
+        <div class="cal">
+          <div class="dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+          <div class="grid" id="mockCal"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>One question, answered properly</h2>
+    <p class="sub">Google Calendar can't do rotations. A paper calendar can, until you miss a week. This does it once and never forgets.</p>
+    <div class="feat">
+      <div class="f">
+        <div class="ic">🕐</div>
+        <h3>Today, in one line</h3>
+        <p>"Day 3 of 4 off · Back on Thursday at 6am." Open it, read it, close it. No scrolling.</p>
+      </div>
+      <div class="f">
+        <div class="ic">📅</div>
+        <h3>Your whole month, coloured</h3>
+        <p>Work days and days off at a glance, with day, evening and night shifts in different colours.</p>
+      </div>
+      <div class="f">
+        <div class="ic">↔️</div>
+        <h3>Swaps and pickups</h3>
+        <p>Taking a shift off, or getting called in? Tap the day and it updates — without breaking the pattern.</p>
+      </div>
+      <div class="f">
+        <div class="ic">💰</div>
+        <h3>What a shift is worth</h3>
+        <p>Hours, rate and OT multiplier, and you see the gross before you say yes to the extra shift.</p>
+      </div>
+      <div class="f">
+        <div class="ic">🔒</div>
+        <h3>Nothing leaves your phone</h3>
+        <p>No account, no cloud, no tracking. It runs entirely in your browser and keeps your data on the device.</p>
+      </div>
+      <div class="f">
+        <div class="ic">✈️</div>
+        <h3>Works offline</h3>
+        <p>No signal in the building? Doesn't matter. It doesn't need a connection to work.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Built for the patterns people actually work</h2>
+    <p class="sub">Not a generic calendar with a rotation option bolted on. These are the real cycles.</p>
+    <div class="rot">
+      <div><b>2-2-3 (Pitman)</b><span>The most common 12-hour rotation. 14 shifts per 28 days, two of every four weekends.</span></div>
+      <div><b>4 on / 4 off</b><span>Four days on, four days off, all year.</span></div>
+      <div><b>DuPont</b><span>7 on, 2 off, 2 on, 3 off.</span></div>
+      <div><b>2 on / 2 off</b><span>Short cycle, common in EMS and fire.</span></div>
+      <div><b>5 on / 2 off</b><span>Monday to Friday, for the 8-hour folks.</span></div>
+      <div><b>Custom</b><span>Any number of work days followed by any number of days off.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="quote">
+      <b>The whole app is one file.</b> No install, no update prompts, no permissions
+      dialog. Open it in your browser and add it to your home screen — it behaves like an
+      app because that's all an app is, done honestly.
+    </div>
+  </div>
+</section>
+
+<div class="final">
+  <div class="wrap">
+    <h2>Stop counting on your fingers.</h2>
+    <p class="sub">It takes thirty seconds to set up and then it's just right, every day.</p>
+    <a class="btn" href="app.html">Open ShiftDay — free</a>
+    <div class="micro">No account. No email. No cost.</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <footer>
+    <span>ShiftDay — a small tool for people who work shifts.</span>
+    <span>Everything stays on your device.</span>
+  </footer>
+</div>
+
+<script>
+// Decorative calendar mockup — a static 2-2-3-ish month for the screenshot.
+(function(){
+  var grid = document.getElementById("mockCal");
+  if(!grid) return;
+  var lead = 2; // Dec 1 2026 is a Tuesday
+  var total = 31;
+  var // pattern indices that are work days in this mock
+      work = {2:1,3:1,6:1,7:1,8:1,10:1,11:1,14:1,15:1,16:1,18:1,19:1,22:1,23:1,24:1,26:1,27:1};
+  for(var i=0;i<lead;i++){
+    var b=document.createElement("div"); b.className="d b"; grid.appendChild(b);
+  }
+  for(var d=1; d<=total; d++){
+    var c=document.createElement("div");
+    c.className = "d" + (work[d] ? (d%7===0||d%7===1 ? " n" : " w") : "");
+    c.textContent = d;
+    grid.appendChild(c);
+  }
+})();
+</script>
+</body>
+</html>
